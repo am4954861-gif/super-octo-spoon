@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>148 MCQs Timed Quiz</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f0f2f5;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+        .card {
+            max-width: 850px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        .header {
+            background: #1e3c72;
+            color: white;
+            padding: 20px 24px;
+        }
+        .header h1 {
+            margin: 0;
+            font-weight: 500;
+            font-size: 1.6rem;
+        }
+        .header .sub {
+            opacity: 0.8;
+            margin-top: 4px;
+            font-size: 0.95rem;
+        }
+        .setup-area, .quiz-area, .result-area {
+            padding: 24px;
+        }
+        .setup-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .timer-set {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .timer-set label {
+            font-weight: 600;
+            color: #1e3c72;
+        }
+        .timer-set input {
+            padding: 10px 16px;
+            border: 2px solid #dde0e5;
+            border-radius: 40px;
+            font-size: 1rem;
+            width: 120px;
+            outline: none;
+        }
+        .timer-set input:focus {
+            border-color: #1e3c72;
+        }
+        .btn {
+            background: #1e3c72;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 60px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border: 1px solid transparent;
+        }
+        .btn:hover {
+            background: #0f2b4f;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            background: transparent;
+            color: #1e3c72;
+            border: 2px solid #1e3c72;
+            box-shadow: none;
+        }
+        .btn-outline:hover {
+            background: #eef3fc;
+            transform: translateY(-2px);
+        }
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 0.9rem;
+        }
+        .quiz-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .timer-display {
+            background: #f0f2f5;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            color: #1e3c72;
+            font-weight: 600;
+        }
+        .question-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 20px 0;
+            justify-content: center;
+            background: #f8faff;
+            padding: 12px;
+            border-radius: 20px;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+        .grid-item {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: #e0e7f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #1e3c72;
+            cursor: pointer;
+            transition: 0.1s;
+            border: 2px solid transparent;
+        }
+        .grid-item.answered {
+            background: #a5c9ff;
+            color: #0f2b4f;
+        }
+        .grid-item.current {
+            border-color: #1e3c72;
+            background: #d4e3ff;
+            transform: scale(1.05);
+        }
+        .grid-item:hover {
+            background: #c0d4f0;
+        }
+        .question-text {
+            font-size: 1.25rem;
+            font-weight: 500;
+            margin: 20px 0 20px;
+            line-height: 1.5;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .option-item {
+            background: #f8faff;
+            border: 2px solid #e0e7f0;
+            border-radius: 16px;
+            padding: 14px 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+        }
+        .option-item:hover {
+            background: #eef3fc;
+            border-color: #a0b8d4;
+        }
+        .option-item.selected {
+            background: #d4e3ff;
+            border-color: #1e3c72;
+        }
+        .option-item input[type="radio"] {
+            margin-right: 18px;
+            width: 18px;
+            height: 18px;
+            accent-color: #1e3c72;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 16px;
+        }
+        .result-summary {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .score-badge {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #1e3c72;
+            margin: 10px 0;
+        }
+        .review-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .review-item {
+            background: #f9fbfe;
+            border-radius: 16px;
+            padding: 18px;
+            border-left: 6px solid #1e3c72;
+        }
+        .review-item.correct {
+            border-left-color: #2ecc71;
+        }
+        .review-item.incorrect {
+            border-left-color: #e74c3c;
+        }
+        .review-question {
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+        .review-answers {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+        }
+        .user-ans, .correct-ans {
+            background: #eef2f7;
+            padding: 6px 14px;
+            border-radius: 30px;
+        }
+        .user-ans span, .correct-ans span {
+            font-weight: 700;
+        }
+        .footer-actions {
+            display: flex;
+            gap: 16px;
+            margin-top: 28px;
+            justify-content: center;
+        }
+        .hide {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+<div class="card" id="app">
+    <div id="setupScreen" class="setup-area">
+        <div class="header">
+            <h1>⚡ 148 MCQs · Shuffled</h1>
+            <div class="sub">Physics · Maths · English · Intelligence</div>
+        </div>
+        <div class="timer-set">
+            <label for="timerMins">Set timer (minutes, max 100):</label>
+            <input type="number" id="timerMins" min="1" max="100" value="35">
+        </div>
+        <button class="btn" id="startBtn">▶ Start Quiz</button>
+    </div>
+
+    <div id="quizScreen" class="quiz-area hide">
+        <div class="quiz-header">
+            <span id="qCount">Q1/148</span>
+            <span class="timer-display" id="timerDisplay">35:00</span>
+            <button class="btn-outline btn-small" id="endQuizBtn">End Quiz</button>
+        </div>
+        <div id="questionGrid" class="question-grid"></div>
+        <div id="questionContainer">
+            <div class="question-text" id="questionText"></div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+        <div class="nav-buttons">
+            <button class="btn-outline btn" id="prevBtn" disabled>← Previous</button>
+            <button class="btn" id="nextBtn">Next →</button>
+        </div>
+    </div>
+
+    <div id="resultScreen" class="result-area hide">
+        <div class="result-summary">
+            <h2>✅ Quiz Completed</h2>
+            <div class="score-badge" id="scoreDisplay">0/148</div>
+            <p id="messageLine"></p>
+        </div>
+        <div id="reviewContainer" class="review-grid"></div>
+        <div class="footer-actions">
+            <button class="btn-outline btn" id="reviewToggleBtn">Hide Answers</button>
+            <button class="btn" id="restartBtn">⟲ New Quiz</button>
+        </div>
+    </div>
+</div>
+
+<script>
+const rawQuestions = [
+{q:"Q1. 1 volt is equal to:",opts:["A) 1 joule/coulomb","B) 1 newton/coulomb","C) 1 joule/second","D) 1 watt/ampere"],ans:"A"},
+{q:"Q2. Light year is a unit of:",opts:["A) Distance","B) Time","C) Speed","D) Mass"],ans:"A"},
+{q:"Q3. p-type materials are doped with:",opts:["A) Trivalent impurities","B) Pentavalent impurities","C) Tetravalent impurities","D) Divalent impurities"],ans:"A"},
+{q:"Q4. The dimension of velocity is:",opts:["A) LT⁻¹","B) LT⁻²","C) L²T⁻¹","D) MLT⁻¹"],ans:"A"},
+{q:"Q5. Which of the following pairs have the same dimensions?",opts:["A) Power and torque","B) Work and energy","C) Force and pressure","D) Impulse and momentum"],ans:"B"},
+{q:"Q6. Impulse is the product of:",opts:["A) Force and time","B) Mass and velocity","C) Force and distance","D) Pressure and area"],ans:"A"},
+{q:"Q7. The angle subtended at the center of a circle by a full circle is:",opts:["A) π rad","B) 2π rad","C) π/2 rad","D) 3π/2 rad"],ans:"B"},
+{q:"Q8. Angular momentum depends on:",opts:["A) Mass and velocity only","B) Moment of inertia and angular velocity","C) Force and time","D) Mass and radius only"],ans:"B"},
+{q:"Q9. If a force of 0.2 N stretches a spring by 0.4 m, the spring constant is:",opts:["A) 0.5 N/m","B) 2 N/m","C) 0.8 N/m","D) 5 N/m"],ans:"A"},
+{q:"Q10. The unit of angular momentum is:",opts:["A) kg m²/s","B) kg m/s","C) N m s","D) J s"],ans:"A"},
+{q:"Q11. Angular frequency ω is given by:",opts:["A) 2πf","B) 2π/T","C) Both A and B","D) f/2π"],ans:"C"},
+{q:"Q12. The approximate radius of an atomic nucleus is of the order:",opts:["A) 10⁻¹⁰ m","B) 10⁻¹⁴ m","C) 10⁻¹⁵ m","D) 10⁻⁵ m"],ans:"C"},
+{q:"Q13. The unit of current is:",opts:["A) Ampere","B) Volt","C) Ohm","D) Watt"],ans:"A"},
+{q:"Q14. Sound waves are:",opts:["A) Longitudinal","B) Transverse","C) Both","D) Neither"],ans:"A"},
+{q:"Q15. Water waves are:",opts:["A) Mechanical waves","B) Electromagnetic waves","C) Transverse waves only","D) Longitudinal waves only"],ans:"A"},
+{q:"Q16. A proton is heavier than an electron by approximately:",opts:["A) 1836 times","B) 1840 times","C) 1000 times","D) 2000 times"],ans:"A"},
+{q:"Q17. How many main categories of waves are there?",opts:["A) 2","B) 3","C) 4","D) 5"],ans:"A"},
+{q:"Q18. The human ear can hear frequencies in the range:",opts:["A) 20 Hz to 20 kHz","B) 20 Hz to 20 MHz","C) 2 Hz to 20 kHz","D) 200 Hz to 20 kHz"],ans:"A"},
+{q:"Q19. A silent whistle used to call dogs typically has frequency between:",opts:["A) 15,000 to 18,000 Hz","B) 20 to 20,000 Hz","C) 1,000 to 5,000 Hz","D) 50,000 to 100,000 Hz"],ans:"A"},
+{q:"Q20. If the mass of a simple pendulum bob is increased by three times, its time period:",opts:["A) Remains the same","B) Increases by three times","C) Decreases by three times","D) Increases by √3 times"],ans:"A"},
+{q:"Q21. When a ray of light enters from a denser to a rarer medium, it:",opts:["A) Bends away from the normal","B) Bends towards the normal","C) Does not bend","D) Reflects totally"],ans:"A"},
+{q:"Q22. Which of the following is a bad conductor of electricity?",opts:["A) Water (pure)","B) Copper","C) Aluminum","D) Iron"],ans:"A"},
+{q:"Q23. Astronauts use radios in space because:",opts:["A) Sound cannot travel in vacuum","B) Sound has low frequency","C) Sound has high frequency","D) Radio waves are faster"],ans:"A"},
+{q:"Q24. Which rays have the highest penetrating power?",opts:["A) Gamma rays","B) Alpha rays","C) Beta rays","D) X-rays"],ans:"A"},
+{q:"Q25. Which rays have the highest ionization energy?",opts:["A) Alpha rays","B) Beta rays","C) Gamma rays","D) X-rays"],ans:"A"},
+{q:"Q26. The rate of flow of charges is called:",opts:["A) Current","B) Voltage","C) Resistance","D) Power"],ans:"A"},
+{q:"Q27. An ammeter is connected in:",opts:["A) Series","B) Parallel","C) Either series or parallel","D) Neither"],ans:"A"},
+{q:"Q28. The value of Coulomb's constant K in air is approximately:",opts:["A) 9 × 10⁹ N m²/C²","B) 9 × 10⁹ N m/C²","C) 8.85 × 10⁻¹² N m²/C²","D) 1.6 × 10⁻¹⁹"],ans:"A"},
+{q:"Q29. In Coulomb's law, the size of charges is assumed to be:",opts:["A) Very small","B) Very large","C) Zero","D) Infinite"],ans:"A"},
+{q:"Q30. One complete round trip of a simple pendulum is called:",opts:["A) Vibration","B) Time period","C) Frequency","D) Amplitude"],ans:"A"},
+{q:"Q31. The time taken to complete one round trip of a pendulum is:",opts:["A) Time period","B) Frequency","C) Wavelength","D) Amplitude"],ans:"A"},
+{q:"Q32. Light enters the human eye through:",opts:["A) Cornea","B) Pupil","C) Iris","D) Retina"],ans:"A"},
+{q:"Q33. Temperature is measured by:",opts:["A) Thermometer","B) Barometer","C) Hydrometer","D) Manometer"],ans:"A"},
+{q:"Q34. Specific heat is defined as:",opts:["A) The amount of heat required to raise the temperature of 1 kg of a substance by 1°C","B) The amount of heat required to raise the temperature of a body by 1°C","C) The heat capacity per unit volume","D) The ratio of heat capacity to mass"],ans:"A"},
+{q:"Q35. Which has a higher specific heat?",opts:["A) Water","B) Silver","C) Copper","D) Iron"],ans:"A"},
+{q:"Q36. 1 litre is equal to:",opts:["A) 10³ cm³","B) 10⁶ cm³","C) 10⁻³ m³","D) Both A and C"],ans:"D"},
+{q:"Q37. Pressure is a:",opts:["A) Scalar quantity","B) Vector quantity","C) Tensor quantity","D) None"],ans:"A"},
+{q:"Q38. The dimension of viscosity is:",opts:["A) [ML⁻¹T⁻¹]","B) [MLT⁻²]","C) [ML²T⁻³]","D) [M⁻¹L⁻¹T]"],ans:"A"},
+{q:"Q39. Dr. Abdus Salam won the Nobel Prize in:",opts:["A) 1979","B) 1970","C) 1980","D) 1969"],ans:"A"},
+{q:"Q40. The cross product i × i (where i is unit vector) is equal to:",opts:["A) 0","B) 1","C) i","D) -1"],ans:"A"},
+{q:"Q41. The current gain of a transistor (β) has the unit:",opts:["A) No unit (dimensionless)","B) Ampere","C) Volt","D) Ohm"],ans:"A"},
+{q:"Q42. Stokes law gives the viscous force on a sphere moving through a fluid as:",opts:["A) F = 6πηrv","B) F = 6πηr²v","C) F = 6πηrv²","D) F = 4πηrv"],ans:"A"},
+{q:"Q43. Stokes law is valid for:",opts:["A) Low Reynolds number (slow speed)","B) High speed","C) Turbulent flow","D) Any speed"],ans:"A"},
+{q:"Q44. Ohm's law states that:",opts:["A) V = IR","B) V = I/R","C) I = VR","D) R = IV"],ans:"A"},
+{q:"Q45. One horsepower is equal to:",opts:["A) 746 W","B) 736 W","C) 1000 W","D) 550 W"],ans:"A"},
+{q:"Q46. The majority charge carriers in p-type material are:",opts:["A) Holes","B) Electrons","C) Ions","D) Protons"],ans:"A"},
+{q:"Q47. One radian is equal to:",opts:["A) 57.3°","B) 63.7°","C) 45°","D) 90°"],ans:"A"},
+{q:"Q48. The open-loop gain of a typical operational amplifier is of the order:",opts:["A) 10⁵ to 10⁶","B) 10 to 100","C) 10³","D) 1"],ans:"A"},
+{q:"Q49. A transistor is made up of:",opts:["A) Silicon and Germanium","B) Silicon and Copper","C) Germanium and Gold","D) Silicon and Carbon"],ans:"A"},
+{q:"Q50. The unit of stress is:",opts:["A) N m⁻²","B) N m","C) N m⁻¹","D) N"],ans:"A"},
+{q:"Q51. The speed of sound in air at room temperature is approximately:",opts:["A) 343 m/s","B) 330 m/s","C) 300 m/s","D) 350 m/s"],ans:"A"},
+{q:"Q52. Conversion of alternating current into direct current is done by:",opts:["A) Rectifier","B) Transformer","C) Amplifier","D) Oscillator"],ans:"A"},
+{q:"Q53. In a pure inductive circuit, the phase difference between current and voltage is:",opts:["A) Current lags voltage by 90°","B) Current leads voltage by 90°","C) Current and voltage are in phase","D) Current lags voltage by 180°"],ans:"A"},
+{q:"Q54. An integrated circuit (IC) encapsulated in a capsule is often called:",opts:["A) Operational amplifier","B) Microprocessor","C) Logic gate","D) Memory chip"],ans:"A"},
+{q:"Q55. The logic gate for which output is high when any input is high is:",opts:["A) OR gate","B) AND gate","C) NOT gate","D) NAND gate"],ans:"A"},
+{q:"Q56. During projectile motion, which component remains constant?",opts:["A) Horizontal velocity","B) Vertical velocity","C) Acceleration","D) Both A and C"],ans:"A"},
+{q:"Q57. The frequency range for amplitude modulation (AM) broadcasting is typically:",opts:["A) 540 kHz to 1600 kHz","B) 88 MHz to 108 MHz","C) 30 MHz to 300 MHz","D) 300 MHz to 3 GHz"],ans:"A"},
+{q:"Q58. Strain has:",opts:["A) No units","B) Units of length","C) Units of force","D) Units of pressure"],ans:"A"},
+{q:"Q59. The frequency range for frequency modulation (FM) broadcasting is:",opts:["A) 88 MHz to 108 MHz","B) 540 kHz to 1600 kHz","C) 30 MHz to 300 MHz","D) 3 kHz to 30 kHz"],ans:"A"},
+{q:"Q60. Which lens is used in a simple microscope?",opts:["A) Convex lens","B) Concave lens","C) Cylindrical lens","D) Plano-concave lens"],ans:"A"},
+{q:"Q61. The dimension of momentum is:",opts:["A) [MLT⁻¹]","B) [MLT⁻²]","C) [ML²T⁻¹]","D) [ML⁻¹T⁻¹]"],ans:"A"},
+{q:"Q62. Rydberg constant has units of:",opts:["A) m⁻¹","B) m","C) s⁻¹","D) J"],ans:"A"},
+{q:"Q63. A voltmeter is always connected in:",opts:["A) Parallel","B) Series","C) Both","D) Neither"],ans:"A"},
+{q:"Q64. The unit of acceleration is:",opts:["A) m/s²","B) m/s","C) m²/s","D) m/s³"],ans:"A"},
+{q:"Q65. Water waves are:",opts:["A) Transverse and longitudinal (surface waves)","B) Only transverse","C) Only longitudinal","D) Electromagnetic"],ans:"A"},
+{q:"Q66. One calorie is approximately equal to:",opts:["A) 4.184 J","B) 4184 J","C) 1 J","D) 1000 J"],ans:"A"},
+{q:"Q67. The magnifying power of a simple microscope is given by:",opts:["A) M = 1 + D/f","B) M = D/f","C) M = f/D","D) M = 1 + f/D"],ans:"A"},
+{q:"Q68. N-type semiconductors are doped with:",opts:["A) Pentavalent impurities","B) Trivalent impurities","C) Tetravalent impurities","D) Divalent impurities"],ans:"A"},
+{q:"Q69. A transistor is a:",opts:["A) Doped semiconductor device","B) Pure semiconductor","C) Metal oxide device","D) Vacuum tube"],ans:"A"},
+{q:"Q70. In an adiabatic process:",opts:["A) No heat exchange occurs","B) Temperature remains constant","C) Pressure remains constant","D) Volume remains constant"],ans:"A"},
+{q:"Q71. The distance between two adjacent antinodes in a standing wave is:",opts:["A) λ/2","B) λ/4","C) λ","D) 2λ"],ans:"A"},
+{q:"Q72. Bernoulli's equation is applicable for:",opts:["A) Incompressible non-viscous fluid in streamline flow","B) Compressible fluid","C) Viscous fluid","D) Turbulent flow"],ans:"A"},
+{q:"Q73. A wavefront is defined as:",opts:["A) Surface of constant phase","B) Surface of constant amplitude","C) Path of wave","D) Direction of wave"],ans:"A"},
+{q:"Q74. The unit of impedance is:",opts:["A) Ohm","B) Henry","C) Farad","D) Siemens"],ans:"A"},
+{q:"Q75. Work done by gravitational force in a closed loop is:",opts:["A) Zero","B) Positive","C) Negative","D) Infinite"],ans:"A"},
+{q:"Q76. The rectangular coordinate system is also called:",opts:["A) Cartesian system","B) Polar system","C) Cylindrical system","D) Spherical system"],ans:"A"},
+{q:"Q77. The energy of a photon is given by:",opts:["A) E = hf","B) E = h/λ","C) E = hc/λ","D) Both A and C"],ans:"D"},
+{q:"Q78. The photoelectric effect was explained by:",opts:["A) Einstein","B) Hertz","C) Planck","D) Bohr"],ans:"A"},
+{q:"Q79. Atoms having the same atomic number but different mass numbers are called:",opts:["A) Isotopes","B) Isotones","C) Isobars","D) Isomers"],ans:"A"},
+{q:"Q80. Stress has the same units as:",opts:["A) Pressure","B) Force","C) Energy","D) Power"],ans:"A"},
+{q:"Q81. When stress changes the shape of a body, it is called:",opts:["A) Shear stress","B) Tensile stress","C) Compressive stress","D) Volumetric stress"],ans:"A"},
+{q:"Q82. The unit of work and energy is:",opts:["A) Joule","B) Watt","C) Newton","D) Pascal"],ans:"A"},
+{q:"Q83. Coulomb's law states that force between two charges is proportional to:",opts:["A) q₁q₂/r²","B) q₁q₂/r","C) q₁q₂/r³","D) q₁q₂ r²"],ans:"A"},
+{q:"Q84. The weight of a 20 kg mass on Earth (g=9.8 m/s²) is:",opts:["A) 196 N","B) 20 N","C) 9.8 N","D) 2 N"],ans:"A"},
+{q:"Q85. The unit of static friction force is:",opts:["A) Newton","B) No unit","C) Pascal","D) Joule"],ans:"A"},
+{q:"Q86. The percentage of charge on a capacitor after one time constant during charging is approximately:",opts:["A) 63.2%","B) 36.8%","C) 50%","D) 95%"],ans:"A"},
+{q:"Q87. Inductive reactance X_L is given by:",opts:["A) ωL","B) 1/ωL","C) ωC","D) 1/ωC"],ans:"A"},
+{q:"Q88. In a three-phase AC supply, the phase difference between phases is:",opts:["A) 120°","B) 90°","C) 60°","D) 180°"],ans:"A"},
+{q:"Q89. Water is composed of:",opts:["A) Hydrogen and oxygen","B) Hydrogen and nitrogen","C) Oxygen and carbon","D) Hydrogen and chlorine"],ans:"A"},
+{q:"Q90. The moment of inertia of a body depends on:",opts:["A) Mass and distribution of mass (radius)","B) Only mass","C) Only radius","D) Velocity"],ans:"A"},
+{q:"Q91. sin θ = ?",opts:["A) 1/cosec θ","B) 1/cos θ","C) 1/tan θ","D) 1/sec θ"],ans:"A"},
+{q:"Q92. cosec θ = ?",opts:["A) 1/sin θ","B) 1/cos θ","C) 1/tan θ","D) 1/cot θ"],ans:"A"},
+{q:"Q93. cot θ = ?",opts:["A) 1/tan θ","B) 1/sin θ","C) 1/cos θ","D) tan θ"],ans:"A"},
+{q:"Q94. A triangle with one angle 90° is called:",opts:["A) Right triangle","B) Acute triangle","C) Obtuse triangle","D) Equilateral triangle"],ans:"A"},
+{q:"Q95. A matrix with equal number of rows and columns is called:",opts:["A) Square matrix","B) Row matrix","C) Column matrix","D) Diagonal matrix"],ans:"A"},
+{q:"Q96. A quadrilateral with two pairs of parallel sides is a:",opts:["A) Parallelogram","B) Trapezium","C) Rectangle","D) Square"],ans:"A"},
+{q:"Q97. A part of the circumference of a circle is called:",opts:["A) Arc","B) Chord","C) Sector","D) Segment"],ans:"A"},
+{q:"Q98. A triangle with all sides equal is called:",opts:["A) Equilateral","B) Isosceles","C) Scalene","D) Right"],ans:"A"},
+{q:"Q99. Who is credited with the development of matrix algebra?",opts:["A) Arthur Cayley","B) Isaac Newton","C) Carl Gauss","D) Leonhard Euler"],ans:"A"},
+{q:"Q100. For the complex cube root of unity, ω³ = ?",opts:["A) 1","B) -1","C) 0","D) ω"],ans:"A"},
+{q:"Q101. 1 + ω + ω² = ?",opts:["A) 0","B) 1","C) -1","D) 3"],ans:"A"},
+{q:"Q102. The sum of the roots of the quadratic equation ax² + bx + c = 0 is:",opts:["A) -b/a","B) b/a","C) c/a","D) -c/a"],ans:"A"},
+{q:"Q103. The product of the roots of the quadratic equation ax² + bx + c = 0 is:",opts:["A) c/a","B) -c/a","C) b/a","D) -b/a"],ans:"A"},
+{q:"Q104. The additive identity is:",opts:["A) 0","B) 1","C) -1","D) ∞"],ans:"A"},
+{q:"Q105. The multiplicative identity is:",opts:["A) 1","B) 0","C) -1","D) 10"],ans:"A"},
+{q:"Q106. In a ratio a:b, the term 'a' is called:",opts:["A) Antecedent","B) Consequent","C) Extreme","D) Mean"],ans:"A"},
+{q:"Q107. In a proportion a:b::c:d, the extremes are:",opts:["A) a and d","B) b and c","C) a and b","D) c and d"],ans:"A"},
+{q:"Q108. A triangle with two equal sides is called:",opts:["A) Isosceles","B) Equilateral","C) Scalene","D) Right"],ans:"A"},
+{q:"Q109. A triangle with all sides different is called:",opts:["A) Scalene","B) Isosceles","C) Equilateral","D) Right"],ans:"A"},
+{q:"Q110. An angle greater than 90° and less than 180° is called:",opts:["A) Obtuse","B) Acute","C) Right","D) Reflex"],ans:"A"},
+{q:"Q111. An angle less than 90° is called:",opts:["A) Acute","B) Obtuse","C) Right","D) Straight"],ans:"A"},
+{q:"Q112. A set with no elements is called:",opts:["A) Empty set","B) Singleton set","C) Finite set","D) Infinite set"],ans:"A"},
+{q:"Q113. A set with only one element is called:",opts:["A) Singleton set","B) Empty set","C) Power set","D) Universal set"],ans:"A"},
+{q:"Q114. De Morgan's law: (A ∪ B)' = ?",opts:["A) A' ∩ B'","B) A' ∪ B'","C) A ∩ B","D) A ∪ B"],ans:"A"},
+{q:"Q115. De Morgan's law: (A ∩ B)' = ?",opts:["A) A' ∪ B'","B) A' ∩ B'","C) A ∪ B","D) A ∩ B"],ans:"A"},
+{q:"Q116. (a + b)² = ?",opts:["A) a² + 2ab + b²","B) a² - 2ab + b²","C) a² + b²","D) a² - b²"],ans:"A"},
+{q:"Q117. (a - b)² = ?",opts:["A) a² - 2ab + b²","B) a² + 2ab + b²","C) a² - b²","D) a² + b²"],ans:"A"},
+{q:"Q118. a² - b² = ?",opts:["A) (a - b)(a + b)","B) (a - b)²","C) (a + b)²","D) a² - 2ab + b²"],ans:"A"},
+{q:"Q119. (a + b)³ = ?",opts:["A) a³ + 3a²b + 3ab² + b³","B) a³ - 3a²b + 3ab² - b³","C) a³ + b³","D) a³ + 3ab(a + b)"],ans:"A"},
+{q:"Q120. a³ + b³ = ?",opts:["A) (a + b)(a² - ab + b²)","B) (a - b)(a² + ab + b²)","C) (a + b)³","D) a³ + 3ab(a + b)"],ans:"A"},
+{q:"Q121. a³ - b³ = ?",opts:["A) (a - b)(a² + ab + b²)","B) (a + b)(a² - ab + b²)","C) (a - b)³","D) a³ - 3ab(a - b)"],ans:"A"},
+{q:"Q122. If a^x = y, then x = ?",opts:["A) log_a y","B) log_y a","C) ln y","D) log_10 y"],ans:"A"},
+{q:"Q123. If the discriminant of a quadratic equation is less than zero, the roots are:",opts:["A) Imaginary","B) Real and equal","C) Real and distinct","D) Rational"],ans:"A"},
+{q:"Q124. An angle between 90° and 180° lies in which quadrant?",opts:["A) Second","B) First","C) Third","D) Fourth"],ans:"A"},
+{q:"Q125. 2π radians is equal to:",opts:["A) 360°","B) 180°","C) 90°","D) 270°"],ans:"A"},
+{q:"Q126. A triangle is a polygon with:",opts:["A) Three sides","B) Four sides","C) Five sides","D) Six sides"],ans:"A"},
+{q:"Q127. In a matrix, the vertical arrangements are called:",opts:["A) Columns","B) Rows","C) Diagonals","D) Elements"],ans:"A"},
+{q:"Q128. The conjugate of a + √b is:",opts:["A) a - √b","B) -a + √b","C) a + √b","D) -a - √b"],ans:"A"},
+{q:"Q129. π radians is equal to:",opts:["A) 180°","B) 360°","C) 90°","D) 270°"],ans:"A"},
+{q:"Q130. The sum of the angles of a triangle is:",opts:["A) 180°","B) 360°","C) 90°","D) 270°"],ans:"A"},
+{q:"Q131. The set of prime numbers includes:",opts:["A) {2,3,5,7,11,...}","B) {1,2,3,5,7,...}","C) {2,4,6,8,...}","D) {1,3,5,7,...}"],ans:"A"},
+{q:"Q132. A semicircle has an angle of:",opts:["A) 180°","B) 360°","C) 90°","D) 270°"],ans:"A"},
+{q:"Q133. The horizontal line on a Cartesian plane is called:",opts:["A) x-axis","B) y-axis","C) origin","D) ordinate"],ans:"A"},
+{q:"Q134. The factorization of x³ + 8 is:",opts:["A) (x+2)(x² - 2x + 4)","B) (x-2)(x² + 2x + 4)","C) (x+2)(x² + 2x + 4)","D) (x-2)(x² - 2x + 4)"],ans:"A"},
+{q:"Q135. Which is the synonym of 'unbending'?",opts:["A) Solid","B) Immobile","C) Rigid","D) Stidous"],ans:"C"},
+{q:"Q136. Which is the synonym of 'cheat'?",opts:["A) Imposter","B) Believeable","C) Liar","D) Unkind"],ans:"A"},
+{q:"Q137. I ______ walk tomorrow morning.",opts:["A) will","B) would","C) shall","D) had"],ans:"C"},
+{q:"Q138. What is the opposite of 'internal'?",opts:["A) external","B) manifest","C) natural","D) extraneous"],ans:"D"},
+{q:"Q139. Which is the opposite of 'boldness'?",opts:["A) attractive","B) diffidence","C) different","D) kind"],ans:"B"},
+{q:"Q140. What is the opposite of 'undermine'?",opts:["A) underestimate","B) accept","C) corroborate","D) relinquish"],ans:"C"},
+{q:"Q141. Choose the correct sentence:",opts:["A) You should help a poor.","B) You should help the poor.","C) You should help an poor.","D) You should helped the poor."],ans:"B"},
+{q:"Q142. Choose the correct sentence:",opts:["A) She was used to get up early.","B) She use to get up early.","C) She used to got up early.","D) She used to get up early."],ans:"D"},
+{q:"Q143. What is the antonym of 'Dull'?",opts:["A) Brillian (Brilliant)","B) Lazy","C) Dud","D) Dumb"],ans:"A"},
+{q:"Q144. What is the antonym of 'Dilemma'?",opts:["A) Refusal","B) Acceptance","C) Approval","D) Choice"],ans:"D"},
+{q:"Q145. Which one is the odd one out?",opts:["A) Tomato","B) Peas","C) Potatoes"],ans:"C"},
+{q:"Q146. Fish is to bird as:",opts:["A) swim : fly","B) water : air","C) scale : feather","D) gill : lung"],ans:"A"},
+{q:"Q147. Dear is to Dare as tear is to:",opts:["A) tare","B) tear","C) dear","D) dare"],ans:"A"},
+{q:"Q148. Islamabad is to Pakistan as Ankara is to:",opts:["A) Turkey","B) Greece","C) Cyprus","D) Iran"],ans:"A"}
+];
+
+function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function buildShuffledQuestions() {
+    return rawQuestions.map(q => {
+        const idx = q.ans.charCodeAt(0) - 'A'.charCodeAt(0);
+        const correctText = q.opts[idx];
+        const shuffled = shuffleArray([...q.opts]);
+        return { q: q.q, opts: shuffled, correctText: correctText };
+    });
+}
+
+let questions = buildShuffledQuestions();
+let currentIndex = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let timerInterval = null;
+let timeLeft = 0;
+let totalMins = 35;
+
+const setupScreen = document.getElementById('setupScreen');
+const quizScreen = document.getElementById('quizScreen');
+const resultScreen = document.getElementById('resultScreen');
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const reviewToggleBtn = document.getElementById('reviewToggleBtn');
+const endQuizBtn = document.getElementById('endQuizBtn');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const qCountSpan = document.getElementById('qCount');
+const timerDisplay = document.getElementById('timerDisplay');
+const questionText = document.getElementById('questionText');
+const optionsContainer = document.getElementById('optionsContainer');
+const questionGrid = document.getElementById('questionGrid');
+const scoreDisplay = document.getElementById('scoreDisplay');
+const messageLine = document.getElementById('messageLine');
+const reviewContainer = document.getElementById('reviewContainer');
+const timerMinsInput = document.getElementById('timerMins');
+
+function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+}
+
+function stopTimer() {
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+}
+
+function startTimer(seconds) {
+    timeLeft = seconds;
+    timerDisplay.textContent = formatTime(timeLeft);
+    stopTimer();
+    timerInterval = setInterval(() => {
+        timeLeft -= 1;
+        timerDisplay.textContent = formatTime(timeLeft);
+        if (timeLeft <= 0) {
+            stopTimer();
+            finishQuiz();
+        }
+    }, 1000);
+}
+
+function renderGrid() {
+    let html = '';
+    for (let i = 0; i < questions.length; i++) {
+        let cls = 'grid-item';
+        if (userAnswers[i] !== null) cls += ' answered';
+        if (i === currentIndex) cls += ' current';
+        html += `<div class="${cls}" data-qidx="${i}">${i+1}</div>`;
+    }
+    questionGrid.innerHTML = html;
+    document.querySelectorAll('.grid-item').forEach(el => {
+        el.addEventListener('click', (e) => {
+            const idx = parseInt(e.target.dataset.qidx, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < questions.length) {
+                currentIndex = idx;
+                renderQuestion();
+            }
+        });
+    });
+}
+
+function renderQuestion() {
+    const q = questions[currentIndex];
+    questionText.textContent = q.q;
+    let html = '';
+    for (let i = 0; i < q.opts.length; i++) {
+        const opt = q.opts[i];
+        const checked = (userAnswers[currentIndex] === opt) ? 'checked' : '';
+        html += `<label class="option-item ${checked ? 'selected' : ''}">
+            <input type="radio" name="opt" value="${opt.replace(/"/g, '&quot;')}" ${checked}> ${opt}
+        </label>`;
+    }
+    optionsContainer.innerHTML = html;
+    document.querySelectorAll('.option-item input').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            document.querySelectorAll('.option-item').forEach(lbl => lbl.classList.remove('selected'));
+            e.target.closest('.option-item').classList.add('selected');
+            userAnswers[currentIndex] = e.target.value;
+            renderGrid();
+        });
+    });
+    qCountSpan.textContent = `Q${currentIndex+1}/${questions.length}`;
+    prevBtn.disabled = (currentIndex === 0);
+    renderGrid();
+}
+
+function goNext() {
+    if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+    } else {
+        finishQuiz();
+    }
+}
+
+function finishQuiz() {
+    stopTimer();
+    let correctCount = 0;
+    for (let i = 0; i < questions.length; i++) {
+        if (userAnswers[i] === questions[i].correctText) correctCount++;
+    }
+    scoreDisplay.textContent = `${correctCount}/${questions.length}`;
+    const percent = (correctCount / questions.length * 100).toFixed(1);
+    messageLine.textContent = `You got ${correctCount} correct (${percent}%)`;
+    let reviewHtml = '';
+    for (let i = 0; i < questions.length; i++) {
+        const q = questions[i];
+        const user = userAnswers[i] ? userAnswers[i] : '—';
+        const correct = q.correctText;
+        const isCorrect = (user === correct);
+        reviewHtml += `<div class="review-item ${isCorrect ? 'correct' : 'incorrect'}">
+            <div class="review-question">Q${i+1}: ${q.q.substring(0,70)}${q.q.length>70?'…':''}</div>
+            <div class="review-answers">
+                <div class="user-ans">Your answer: <span>${user}</span></div>
+                <div class="correct-ans">Correct: <span>${correct}</span></div>
+            </div>
+        </div>`;
+    }
+    reviewContainer.innerHTML = reviewHtml;
+    quizScreen.classList.add('hide');
+    resultScreen.classList.remove('hide');
+}
+
+function restartQuiz() {
+    stopTimer();
+    questions = buildShuffledQuestions();
+    userAnswers = new Array(questions.length).fill(null);
+    currentIndex = 0;
+    setupScreen.classList.remove('hide');
+    quizScreen.classList.add('hide');
+    resultScreen.classList.add('hide');
+    timerMinsInput.value = 35;
+    reviewToggleBtn.textContent = 'Hide Answers';
+    reviewContainer.style.display = 'flex';
+}
+
+function initQuiz() {
+    const mins = parseInt(timerMinsInput.value, 10);
+    if (isNaN(mins) || mins < 1) totalMins = 35;
+    else if (mins > 100) totalMins = 100;
+    else totalMins = mins;
+    userAnswers.fill(null);
+    currentIndex = 0;
+    setupScreen.classList.add('hide');
+    quizScreen.classList.remove('hide');
+    resultScreen.classList.add('hide');
+    renderQuestion();
+    startTimer(totalMins * 60);
+}
+
+startBtn.addEventListener('click', initQuiz);
+restartBtn.addEventListener('click', restartQuiz);
+endQuizBtn.addEventListener('click', finishQuiz);
+prevBtn.addEventListener('click', () => {
+    if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+    }
+});
+nextBtn.addEventListener('click', goNext);
+
+reviewToggleBtn.addEventListener('click', () => {
+    if (reviewContainer.style.display === 'none') {
+        reviewContainer.style.display = 'flex';
+        reviewToggleBtn.textContent = 'Hide Answers';
+    } else {
+        reviewContainer.style.display = 'none';
+        reviewToggleBtn.textContent = 'Show Answers';
+    }
+});
+
+timerMinsInput.addEventListener('change', function() {
+    let val = parseInt(this.value, 10);
+    if (isNaN(val) || val < 1) this.value = 1;
+    else if (val > 100) this.value = 100;
+});
+</script>
+</body>
+</html>
